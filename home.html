@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>我的主页</title>
+  <title>Homepage</title>
   <style>
     :root {
       color-scheme: light;
@@ -256,25 +256,25 @@
 <body>
   <main class="wrap">
     <header class="hero">
-      <h1 class="logo">我的主页</h1>
+      <h1 class="logo">Homepage</h1>
       <p class="slogan">SEARCH &nbsp;·&nbsp; EXPLORE</p>
       <form class="search" id="searchForm" role="search">
-        <label for="query" class="visually-hidden">搜索内容或输入网址</label>
+        <label for="query" class="visually-hidden">Search or enter URL</label>
         <input id="query" name="q" type="search" autocomplete="off"
-               placeholder="搜索，或直接输入网址…" aria-label="搜索内容或输入网址">
-        <button type="submit">搜索</button>
+               placeholder="Search, or enter URL." aria-label="Search content or enter URL.">
+        <button type="submit">Search</button>
       </form>
     </header>
 
     <section aria-labelledby="historyHeading">
-      <h2 class="section-heading" id="historyHeading">最近访问</h2>
+      <h2 class="section-heading" id="historyHeading">History</h2>
       <p class="history-status" id="historyStatus" role="status" aria-live="polite">
-        正在连接浏览器历史记录…
+        Connecting to browser history…
       </p>
       <div class="grid" id="historyGrid" aria-live="polite">
-        <div class="empty">正在读取最近访问…</div>
+        <div class="empty">Loading recent visits…</div>
       </div>
-      <button class="clear" id="clearHistory" type="button" hidden>清空最近访问</button>
+      <button class="clear" id="clearHistory" type="button" hidden>Clear History</button>
     </section>
   </main>
 
@@ -308,7 +308,7 @@
       if (entries.length === 0) {
         const empty = document.createElement("div");
         empty.className = "empty";
-        empty.textContent = "还没有访问记录，去上面搜点什么吧。";
+        empty.textContent = "There are no acceess records yet. Go up and search for something.";
         grid.append(empty);
         return;
       }
@@ -354,15 +354,15 @@
         remove.className = "delete";
         remove.type = "button";
         remove.textContent = "×";
-        remove.title = "删除这条记录";
-        remove.setAttribute("aria-label", `删除 ${title.textContent}`);
+        remove.title = "Delete this record";
+        remove.setAttribute("aria-label", `Delete ${title.textContent}`);
         remove.addEventListener("click", async (event) => {
           event.preventDefault();
           event.stopPropagation();
           try {
             const result = await updateHistory("/delete", { url: url.href });
             renderHistory(result.items);
-            setStatus(`已同步 · ${result.items.length} 条记录`, "ok");
+            setStatus(`${result.items.length} record(s) has been synchronized.`, "ok");
           } catch (error) {
             setStatus(error.message, "error");
           }
@@ -373,7 +373,7 @@
       if (!grid.children.length) {
         const empty = document.createElement("div");
         empty.className = "empty";
-        empty.textContent = "还没有可显示的访问记录。";
+        empty.textContent = "There are no access records to display yet.";
         grid.append(empty);
       }
     }
@@ -393,7 +393,7 @@
         body: JSON.stringify(payload)
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "更新历史记录失败。");
+      if (!response.ok) throw new Error(result.error || "Failed to update the history record.");
       return result;
     }
 
@@ -404,26 +404,26 @@
           headers: { "X-Home-Client": "browser-home" }
         });
         const result = await response.json();
-        if (!response.ok) throw new Error(result.error || "读取历史记录失败。");
+        if (!response.ok) throw new Error(result.error || "Failed to read the history.");
         renderHistory(result.items);
-        setStatus(`已同步 · ${result.items.length} 条记录`, "ok");
+        setStatus(`${result.items.length} record(s) has been svnchronized.`, "ok");
       } catch {
         grid.replaceChildren();
         const unavailable = document.createElement("div");
         unavailable.className = "empty";
-        unavailable.textContent = "本机同步服务不可用。请检查浏览器应用是否运行，以及浏览器是否允许本地页面访问本机服务。";
+        unavailable.textContent = "The local synchronization service is unavailable. Please check if the browser application is running and whether the browser allows local pages to access the local service.";
         grid.append(unavailable);
         clearButton.hidden = true;
-        setStatus("连接失败 · 请检查应用运行状态与本地访问权限。", "error");
+        setStatus("Connection failed. Please check the application's running status and local access permissions.", "error");
       }
     }
 
     clearButton.addEventListener("click", async () => {
-      if (!window.confirm("确定清空全部浏览记录吗？")) return;
+      if (!window.confirm("Are you sure you want to clear all history?")) return;
       try {
         const result = await updateHistory("/clear", {});
         renderHistory(result.items);
-        setStatus("历史记录已清空。", "ok");
+        setStatus("The history record has been cleared.", "ok");
       } catch (error) {
         setStatus(error.message, "error");
       }
