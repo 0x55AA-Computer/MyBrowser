@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>我的主页</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Microsoft YaHei", "Segoe UI", sans-serif;
+      color: #1f2430;
+      background: #f3f6ff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background: linear-gradient(135deg, #eef2ff 0%, #f7f9ff 45%, #e8f7f4 100%);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    button, input { font: inherit; }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      clip-path: inset(50%);
+    }
+
+    .wrap {
+      width: min(100% - 40px, 900px);
+      margin: 0 auto;
+      padding: 54px 0 72px;
+    }
+
+    .hero { margin-bottom: 42px; text-align: center; }
+
+    .logo {
+      margin: 0;
+      background: linear-gradient(135deg, #4f7cff, #12a997);
+      background-clip: text;
+      color: transparent;
+      font-size: clamp(36px, 7vw, 46px);
+      font-weight: 750;
+      letter-spacing: -1px;
+      line-height: 1.25;
+    }
+
+    .slogan {
+      margin-top: 8px;
+      color: #7b8496;
+      font-size: 13px;
+      letter-spacing: 2px;
+    }
+
+    .search {
+      position: relative;
+      max-width: 620px;
+      margin: 30px auto 0;
+    }
+
+    .search input {
+      width: 100%;
+      min-height: 58px;
+      padding: 14px 126px 14px 22px;
+      border: 1px solid #dfe4f0;
+      border-radius: 40px;
+      outline: none;
+      background: #fff;
+      box-shadow: 0 8px 26px rgb(79 124 255 / 10%);
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    .search input:focus {
+      border-color: #4f7cff;
+      box-shadow: 0 0 0 4px rgb(79 124 255 / 15%);
+    }
+
+    .search button {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      bottom: 6px;
+      width: 112px;
+      border: 0;
+      border-radius: 34px;
+      background: linear-gradient(135deg, #4f7cff, #12a997);
+      color: #fff;
+      cursor: pointer;
+      transition: filter .2s, transform .2s;
+    }
+
+    .search button:hover { filter: brightness(1.06); }
+    .search button:active { transform: scale(.98); }
+
+    button:focus-visible, a:focus-visible {
+      outline: 3px solid #244de0;
+      outline-offset: 3px;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 14px;
+      color: #5a6379;
+      font-size: 15px;
+      font-weight: 650;
+    }
+
+    .section-heading::after {
+      height: 1px;
+      flex: 1;
+      background: linear-gradient(90deg, #dfe4f0, transparent);
+      content: "";
+    }
+
+    .history-status {
+      min-height: 24px;
+      margin: -5px 0 12px;
+      color: #7b8496;
+      font-size: 13px;
+    }
+
+    .history-status[data-state="error"] { color: #b42318; }
+    .history-status[data-state="ok"] { color: #27836e; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      position: relative;
+      display: flex;
+      min-width: 0;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px 10px 15px;
+      overflow: hidden;
+      border: 1px solid #e8ecf6;
+      border-radius: 14px;
+      background: rgb(255 255 255 / 84%);
+      color: inherit;
+      text-decoration: none;
+      transition: transform .2s, border-color .2s, box-shadow .2s, background .2s;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: #c9d6ff;
+      background: #fff;
+      box-shadow: 0 10px 24px rgb(79 124 255 / 13%);
+    }
+
+    .card-link {
+      display: flex;
+      min-width: 0;
+      flex: 1;
+      align-items: center;
+      gap: 12px;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .icon {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      flex: 0 0 38px;
+      place-items: center;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #4f7cff, #12a997);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .icon img {
+      width: 22px;
+      height: 22px;
+      border-radius: 4px;
+      object-fit: contain;
+    }
+
+    .text { min-width: 0; }
+    .title, .detail { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .title { color: #232a3a; font-size: 14px; font-weight: 650; }
+    .detail { margin-top: 2px; color: #8b94a7; font-size: 12px; }
+
+    .delete {
+      position: absolute;
+      top: 8px;
+      right: 9px;
+      display: grid;
+      width: 28px;
+      height: 28px;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: #8b94a7;
+      cursor: pointer;
+      opacity: .7;
+    }
+
+    .delete:hover { background: #fff0f0; color: #c53b43; opacity: 1; }
+
+    .empty {
+      grid-column: 1 / -1;
+      padding: 34px 16px;
+      border: 1px dashed #d9e0ee;
+      border-radius: 14px;
+      color: #8b94a7;
+      text-align: center;
+    }
+
+    .clear {
+      margin-top: 16px;
+      padding: 6px 0;
+      border: 0;
+      background: transparent;
+      color: #7b8496;
+      cursor: pointer;
+    }
+
+    .clear:hover { color: #b42318; text-decoration: underline; }
+    .clear[hidden] { display: none; }
+
+    @media (max-width: 560px) {
+      .wrap { width: min(100% - 28px, 900px); padding-top: 38px; }
+      .hero { margin-bottom: 32px; }
+      .search { margin-top: 24px; }
+      .search input { min-height: 54px; padding-left: 17px; }
+      .search button { width: 92px; }
+      .search input { padding-right: 106px; }
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="hero">
+      <h1 class="logo">我的主页</h1>
+      <p class="slogan">SEARCH &nbsp;·&nbsp; EXPLORE</p>
+      <form class="search" id="searchForm" role="search">
+        <label for="query" class="visually-hidden">搜索内容或输入网址</label>
+        <input id="query" name="q" type="search" autocomplete="off"
+               placeholder="搜索，或直接输入网址…" aria-label="搜索内容或输入网址">
+        <button type="submit">搜索</button>
+      </form>
+    </header>
+
+    <section aria-labelledby="historyHeading">
+      <h2 class="section-heading" id="historyHeading">最近访问</h2>
+      <p class="history-status" id="historyStatus" role="status" aria-live="polite">
+        正在连接浏览器历史记录…
+      </p>
+      <div class="grid" id="historyGrid" aria-live="polite">
+        <div class="empty">正在读取最近访问…</div>
+      </div>
+      <button class="clear" id="clearHistory" type="button" hidden>清空最近访问</button>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+
+    const historyApi = "http://127.0.0.1:18765/api/history";
+    const grid = document.getElementById("historyGrid");
+    const status = document.getElementById("historyStatus");
+    const clearButton = document.getElementById("clearHistory");
+
+    function searchTarget(value) {
+      const text = value.trim();
+      if (!text) return null;
+      if (/^https?:\/\//i.test(text)) return text;
+      const host = /^(?:localhost|(?:[a-z\d-]+\.)+[a-z]{2,}|\d{1,3}(?:\.\d{1,3}){3})(?::\d+)?(?:\/[^\s]*)?$/i;
+      if (host.test(text)) return "https://" + text;
+      return "https://www.bing.com/search?q=" + encodeURIComponent(text);
+    }
+
+    document.getElementById("searchForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const target = searchTarget(document.getElementById("query").value);
+      if (target) window.location.href = target;
+    });
+
+    function renderHistory(items) {
+      grid.replaceChildren();
+      const entries = Array.isArray(items) ? items.slice(-24).reverse() : [];
+      clearButton.hidden = entries.length === 0;
+      if (entries.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "还没有访问记录，去上面搜点什么吧。";
+        grid.append(empty);
+        return;
+      }
+
+      for (const entry of entries) {
+        if (!entry || typeof entry.url !== "string") continue;
+        let url;
+        try {
+          url = new URL(entry.url);
+        } catch {
+          continue;
+        }
+        if (url.protocol !== "http:" && url.protocol !== "https:") continue;
+        const card = document.createElement("article");
+        card.className = "card";
+        const link = document.createElement("a");
+        link.className = "card-link";
+        link.href = url.href;
+        const entryTitle = String(entry.title || url.hostname).slice(0, 100);
+        link.setAttribute("aria-label", `${entryTitle}，${url.hostname}`);
+
+        const icon = document.createElement("span");
+        icon.className = "icon";
+        icon.textContent = (url.hostname.replace(/^www\./, "").charAt(0) || "?").toUpperCase();
+        const image = document.createElement("img");
+        image.src = `${url.origin}/favicon.ico`;
+        image.alt = "";
+        image.referrerPolicy = "no-referrer";
+        image.addEventListener("load", () => icon.replaceChildren(image), { once: true });
+
+        const text = document.createElement("span");
+        text.className = "text";
+        const title = document.createElement("span");
+        title.className = "title";
+        title.textContent = entryTitle;
+        const detail = document.createElement("span");
+        detail.className = "detail";
+        detail.textContent = `${url.hostname.replace(/^www\./, "")} · ${String(entry.time || "").slice(5, 16)}`;
+        text.append(title, detail);
+        link.append(icon, text);
+
+        const remove = document.createElement("button");
+        remove.className = "delete";
+        remove.type = "button";
+        remove.textContent = "×";
+        remove.title = "删除这条记录";
+        remove.setAttribute("aria-label", `删除 ${title.textContent}`);
+        remove.addEventListener("click", async (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          try {
+            const result = await updateHistory("/delete", { url: url.href });
+            renderHistory(result.items);
+            setStatus(`已同步 · ${result.items.length} 条记录`, "ok");
+          } catch (error) {
+            setStatus(error.message, "error");
+          }
+        });
+        card.append(link, remove);
+        grid.append(card);
+      }
+      if (!grid.children.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "还没有可显示的访问记录。";
+        grid.append(empty);
+      }
+    }
+
+    function setStatus(message, state) {
+      status.textContent = message;
+      status.dataset.state = state;
+    }
+
+    async function updateHistory(path, payload) {
+      const response = await fetch(historyApi + path, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Home-Client": "browser-home"
+        },
+        body: JSON.stringify(payload)
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "更新历史记录失败。");
+      return result;
+    }
+
+    async function loadHistory() {
+      try {
+        const response = await fetch(historyApi, {
+          cache: "no-store",
+          headers: { "X-Home-Client": "browser-home" }
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "读取历史记录失败。");
+        renderHistory(result.items);
+        setStatus(`已同步 · ${result.items.length} 条记录`, "ok");
+      } catch {
+        grid.replaceChildren();
+        const unavailable = document.createElement("div");
+        unavailable.className = "empty";
+        unavailable.textContent = "本机同步服务不可用。请检查浏览器应用是否运行，以及浏览器是否允许本地页面访问本机服务。";
+        grid.append(unavailable);
+        clearButton.hidden = true;
+        setStatus("连接失败 · 请检查应用运行状态与本地访问权限。", "error");
+      }
+    }
+
+    clearButton.addEventListener("click", async () => {
+      if (!window.confirm("确定清空全部浏览记录吗？")) return;
+      try {
+        const result = await updateHistory("/clear", {});
+        renderHistory(result.items);
+        setStatus("历史记录已清空。", "ok");
+      } catch (error) {
+        setStatus(error.message, "error");
+      }
+    });
+
+    loadHistory();
+  </script>
+</body>
+</html>
