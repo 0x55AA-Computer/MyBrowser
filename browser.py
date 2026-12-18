@@ -34,7 +34,7 @@ def _sig(url):
             "IG", "IID", "SFX"}
     qs = sorted((k, v.strip()) for k, v in
                 parse_qsl(p.query, keep_blank_values=True) if k not in drop)
-    net = p.netloc.replace("www.", "")
+    net = p.netloc[4:] if p.netloc.startswith("www.") else p.netloc
     return "%s://%s%s?%s" % (p.scheme, net, p.path, urlencode(qs))
 
 def to_url(t):
@@ -122,17 +122,19 @@ class History:
             return
         if low.startswith(SERVICE_ORIGIN + "/"):
             return
-        if "about:blank" in low or "blank" in low:
+        if low.startswith("about:blank"):
             return
         title = (title or "").strip()
-        if title in ("", "新标签页", "主页", "about:blank"):
+        if title in ("", "新标签页", "about:blank"):
             return
 
         with self.lock:
             now = time.strftime("%Y-%m-%d %H:%M:%S")
             host = ""
             if "//" in url:
-                host = url.split("//", 1)[1].split("/")[0].replace("www.", "")
+                host = url.split("//", 1)[1].split("/")[0]
+                if host.startswith("www."):
+                    host = host[4:]
 
             # 最近 10 条里检查重复
             my_sig = _sig(url)
@@ -366,7 +368,8 @@ class Browser(QMainWindow):
 
         for k, f in (("Ctrl+T",lambda: self.new_tab(HOME)),("Ctrl+W",self.close_cur),
                      ("Ctrl+L",self.focus_url),("Ctrl+H",self.show_hist),
-                     ("F5",self.reload),("Alt+Left",self.back),("Alt+Right",self.fwd)):
+                     ("F5",self.reload),("Ctrl+R",self.reload),
+                     ("Alt+Left",self.back),("Alt+Right",self.fwd)):
             QShortcut(QKeySequence(k), self, activated=f)
         self.new_tab(HOME)
 
@@ -378,7 +381,6 @@ class Browser(QMainWindow):
         v._pend = None
         v._saved_title = None
         v._pending_save = False
-        v._loading_url = None
         i = self.tabs.addTab(v, "新标签页")
         self.tabs.setCurrentIndex(i)
         v.urlChanged.connect(lambda u, vv=v: self.on_url(vv, u))
@@ -395,7 +397,6 @@ class Browser(QMainWindow):
                 v.setHtml("<!doctype html><meta charset='utf-8'><p>找不到主页文件 home.html。</p>")
                 return
             q = QUrl(SERVICE_ORIGIN + "/") if self.history_service else QUrl.fromLocalFile(path)
-            v._loading_url = q.toString()
             v.load(q)
             i = self.tabs.indexOf(v)
             if i >= 0:
@@ -404,11 +405,6 @@ class Browser(QMainWindow):
         if not url:
             return
         q = QUrl(url) if isinstance(url, str) else url
-        s = q.toString()
-        if getattr(v, "_loading_url", None) == s:
-            print("[跳过重复加载]", s)
-            return
-        v._loading_url = s
         v.load(q)
 
     def go_home(self):
@@ -454,15 +450,16 @@ class Browser(QMainWindow):
             self.url.setText("" if s.startswith("about:") or self.is_home_url(s) else s)
         if s and not s.startswith("about:"):
             v._pend = s
+            v._pending_save = True
+            v._saved_title = None
             QTimer.singleShot(800, lambda vv=v, uu=s: self.commit(vv, uu))
 
     def commit(self, v, u):
-        if v._pend != u:
+        if v._pend != u or not v._pending_save:
             return
         t = (v.title() or "").strip()
         if not t or t == "新标签页":
-            v._pending_save = True   # 标题没出来，等 on_title 再补
-            return
+            return   # 标题还没出来，等 on_title 再试
         if v._saved_title == t:
             return
         v._saved_title = t
@@ -477,8 +474,9 @@ class Browser(QMainWindow):
     def on_title(self, v, t):
         i = self.tabs.indexOf(v)
         if i >= 0: self.tabs.setTabText(i, (t[:20] + "…") if len(t) > 20 else (t or "新标签页"))
-        if t and v._pend and not (v.url().toString().startswith("about:")):
-            self.h.add(v._pend, t)
+        # 标题到达后走同一个保存入口，避免和延迟提交重复写历史
+        if v._pending_save and t and v._pend and not v.url().toString().startswith("about:"):
+            self.commit(v, v._pend)
         if v is self.cur():
             self.setWindowTitle((t + " - 我的浏览器") if t else "我的浏览器")
 

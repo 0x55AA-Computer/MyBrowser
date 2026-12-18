@@ -9,6 +9,13 @@
 python -m pip install -r requirements.txt
 python browser.py
 
+## 功能与快捷键
+
+- 标签页：`Ctrl+T` 新建、`Ctrl+W` 关闭、`Ctrl+L` 定位地址栏、`Ctrl+H` 历史记录
+- 刷新：`F5` 或 `Ctrl+R`；后退/前进：`Alt+Left` / `Alt+Right`
+- 地址栏可直接输入网址或搜索词（默认 Bing）
+- 历史记录最多保存 1000 条，数据与缓存都在 `userdata/`
+
 ## 主页和浏览记录
 
 `home.html` 是独立主页文件。浏览器应用运行时会启动仅监听本机的同步服务，让主页和应用共用 `userdata/history.json`。直接打开 HTML 时，浏览器可能需要允许本地页面访问 `127.0.0.1:18765`；应用未运行或服务不可用时，搜索仍可使用，但主页无法同步浏览记录。
@@ -29,6 +36,13 @@ Python 3 is required. Open the command prompt and execute the following in the p
 
 python -m pip install -r requirements.txt
 python browser.py
+
+## Features and shortcuts
+
+- Tabs: `Ctrl+T` new tab, `Ctrl+W` close tab, `Ctrl+L` focus address bar, `Ctrl+H` history
+- Reload: `F5` or `Ctrl+R`; back/forward: `Alt+Left` / `Alt+Right`
+- The address bar accepts a URL or a search query (Bing by default)
+- History keeps at most 1000 entries; all data and cache live in `userdata/`
 
 ## Homepage and Browsing History
 

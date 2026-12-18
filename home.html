@@ -289,7 +289,7 @@
     function searchTarget(value) {
       const text = value.trim();
       if (!text) return null;
-      if (/^https?:\/\//i.test(text)) return text;
+      if (/^(?:https?:\/\/|file:\/\/|about:)/i.test(text)) return text;
       const host = /^(?:localhost|(?:[a-z\d-]+\.)+[a-z]{2,}|\d{1,3}(?:\.\d{1,3}){3})(?::\d+)?(?:\/[^\s]*)?$/i;
       if (host.test(text)) return "https://" + text;
       return "https://www.bing.com/search?q=" + encodeURIComponent(text);
@@ -308,7 +308,7 @@
       if (entries.length === 0) {
         const empty = document.createElement("div");
         empty.className = "empty";
-        empty.textContent = "There are no acceess records yet. Go up and search for something.";
+        empty.textContent = "No browsing history yet. Search for something above.";
         grid.append(empty);
         return;
       }
@@ -334,10 +334,10 @@
         icon.className = "icon";
         icon.textContent = (url.hostname.replace(/^www\./, "").charAt(0) || "?").toUpperCase();
         const image = document.createElement("img");
-        image.src = `${url.origin}/favicon.ico`;
         image.alt = "";
         image.referrerPolicy = "no-referrer";
         image.addEventListener("load", () => icon.replaceChildren(image), { once: true });
+        image.src = `${url.origin}/favicon.ico`;
 
         const text = document.createElement("span");
         text.className = "text";
@@ -362,7 +362,7 @@
           try {
             const result = await updateHistory("/delete", { url: url.href });
             renderHistory(result.items);
-            setStatus(`${result.items.length} record(s) has been synchronized.`, "ok");
+            setStatus(`History synchronized (${result.items.length} records).`, "ok");
           } catch (error) {
             setStatus(error.message, "error");
           }
@@ -373,7 +373,7 @@
       if (!grid.children.length) {
         const empty = document.createElement("div");
         empty.className = "empty";
-        empty.textContent = "There are no access records to display yet.";
+        empty.textContent = "No browsing history to display yet.";
         grid.append(empty);
       }
     }
@@ -406,7 +406,7 @@
         const result = await response.json();
         if (!response.ok) throw new Error(result.error || "Failed to read the history.");
         renderHistory(result.items);
-        setStatus(`${result.items.length} record(s) has been svnchronized.`, "ok");
+        setStatus(`History synchronized (${result.items.length} records).`, "ok");
       } catch {
         grid.replaceChildren();
         const unavailable = document.createElement("div");
